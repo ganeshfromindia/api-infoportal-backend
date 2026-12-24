@@ -757,51 +757,50 @@ const searchProductsByManufacturerId = async (req, res, next) => {
 };
 
 const searchProductsByTraderId = async (req, res, next) => {
-  const searchText = req.query.search;
+  const traderId = req.query.uid;
+  const searchText = req.query.search || "";
   const category = req.query.category;
   let traderWithProducts;
   let tradersTotalProducts;
   let page = req.query.page;
   let size = req.query.size;
 
-  //if (!searchText) {
-  //  const error = new HttpError("Search text is required.", 400);
-  //  return next(error);
-  //}
+  if (!traderId) {
+    const error = new HttpError("Trader id is required.", 400);
+    return next(error);
+  }
 
   try {
     if (!page) page = 1;
     if (!size) size = 10;
     const limit = parseInt(size);
-    const skip = (parseInt(page) - 1) * size;
+    const skip = (parseInt(page) - 1) * limit;
 
     const searchRegex = new RegExp(searchText, "i");
+    const matchQuery = {};
 
-    const matchQuery = {
-      $or: [{ title: searchRegex }, { description: searchRegex }],
-    };
+    if (searchText) {
+      matchQuery.$or = [{ title: searchRegex }, { description: searchRegex }];
+    }
 
     if (category) {
       matchQuery.category = category;
     }
 
-    tradersTotalProducts = await Trader.findOne({
-      email: req.userData.email,
-    })
+    tradersTotalProducts = await Trader.findById(traderId)
       .populate({
         path: "products",
         match: matchQuery,
       })
       .exec();
 
-    traderWithProducts = await Trader.findOne({
-      email: req.userData.email,
-    }).populate({
+    traderWithProducts = await Trader.findById(traderId).populate({
       path: "products",
       match: matchQuery,
       options: {
         limit: limit,
         skip: skip,
+        sort: { title: 1 },
       },
       populate: {
         path: "manufacturer",
@@ -829,11 +828,11 @@ const searchProductsByTraderId = async (req, res, next) => {
       traderWithProducts &&
       traderWithProducts.products.map((product, index) => ({
         ...product.toObject({ getters: true }),
-        serialNo: (parseInt(page) - 1) * size + index + 1,
+        serialNo: (parseInt(page) - 1) * limit + index + 1,
       })),
     size: size,
     message: "success",
-    total: tradersTotalProducts.products.length,
+    total: tradersTotalProducts ? tradersTotalProducts.products.length : 0,
   });
 };
 

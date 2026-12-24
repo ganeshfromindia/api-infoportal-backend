@@ -269,7 +269,7 @@ const createTrader = async (req, res, next) => {
     return res.status(422).json({ message: result });
   }
 
-  password = title + "1234";
+  password = title.trim() + "abcd";
   try {
     hashedPassword = await bcrypt.hash(password, 12);
   } catch (err) {
@@ -324,7 +324,7 @@ const createTrader = async (req, res, next) => {
     return next(error);
   }
 
-  res.status(201).json({ trader: createdTrader, password: title + "1234" });
+  res.status(201).json({ trader: createdTrader, password: password });
 };
 
 const updateTrader = async (req, res, next) => {

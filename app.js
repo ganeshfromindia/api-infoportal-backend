@@ -1,3 +1,6 @@
+const dns = require("node:dns");
+dns.setServers(["1.1.1.1", "8.8.8.8"]); // Uses Cloudflare and Google DNS
+
 const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
@@ -18,8 +21,12 @@ const app = express();
 const ngrok = require("ngrok");
 
 // app.use(cors());
+var corsOptions = {
+  origin: 'http://localhost:3000',
+  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
+}
 
-app.use(cors());
+app.use(cors(corsOptions));
 
 // app.options("*", cors());
 // app.use(cookieParser());
@@ -31,7 +38,7 @@ app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
 // app.use(express.static(path.join(__dirname, "/public")));
 
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
   res.setHeader(
     "Access-Control-Allow-Headers",
     "Origin, X-Requested-With, Content-Type, Accept, Authorization",
@@ -105,6 +112,4 @@ mongoose
     console.log(err);
   });
 
-// const randomNumber = Math.random();
 
-// exports.randomNumber = randomNumber;

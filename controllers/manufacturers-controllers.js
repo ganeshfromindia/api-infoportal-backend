@@ -192,6 +192,7 @@ const updateManufacturer = async (req, res, next) => {
   const manufacturerId = req.params.pid;
 
   let manufacturer;
+  console.log(manufacturerId)
   try {
     manufacturer = await Manufacturer.findById(manufacturerId);
   } catch (err) {
@@ -201,6 +202,9 @@ const updateManufacturer = async (req, res, next) => {
     );
     return next(error);
   }
+
+console.log("manufacturer", manufacturer)
+
   if (manufacturer.userId.toString() !== req.userData.userId) {
     const error = new HttpError(
       "You are not allowed to edit this Manufacturer.",

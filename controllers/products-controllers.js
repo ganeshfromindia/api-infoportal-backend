@@ -787,14 +787,18 @@ const searchProductsByTraderId = async (req, res, next) => {
       matchQuery.category = category;
     }
 
-    tradersTotalProducts = await Trader.findById(traderId)
+    tradersTotalProducts = await Trader.findOne({
+      userId: traderId,
+    })
       .populate({
         path: "products",
         match: matchQuery,
       })
       .exec();
 
-    traderWithProducts = await Trader.findById(traderId).populate({
+    traderWithProducts = await Trader.findOne({
+      userId: traderId,
+    }).populate({
       path: "products",
       match: matchQuery,
       options: {

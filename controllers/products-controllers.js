@@ -1,3 +1,4 @@
+const { ObjectId } = require("mongodb");
 const { validationResult } = require("express-validator");
 const mongoose = require("mongoose");
 const HttpError = require("../models/http-error");
@@ -788,7 +789,7 @@ const searchProductsByTraderId = async (req, res, next) => {
     }
 
     tradersTotalProducts = await Trader.findOne({
-      userId: traderId,
+      userId:  ObjectId.createFromHexString(traderId),
     })
       .populate({
         path: "products",
@@ -797,7 +798,7 @@ const searchProductsByTraderId = async (req, res, next) => {
       .exec();
 
     traderWithProducts = await Trader.findOne({
-      userId: traderId,
+      userId:  ObjectId.createFromHexString(traderId),
     }).populate({
       path: "products",
       match: matchQuery,
@@ -818,7 +819,6 @@ const searchProductsByTraderId = async (req, res, next) => {
     );
     return next(error);
   }
-
   if (!traderWithProducts || traderWithProducts.products.length === 0) {
     res.json({
       products: [],
@@ -832,7 +832,7 @@ const searchProductsByTraderId = async (req, res, next) => {
       traderWithProducts &&
       traderWithProducts.products.map((product, index) => ({
         ...product.toObject({ getters: true }),
-        serialNo: (parseInt(page) - 1) * limit + index + 1,
+        serialNo: (parseInt(page) - 1) * size + index + 1,
       })),
     size: size,
     message: "success",

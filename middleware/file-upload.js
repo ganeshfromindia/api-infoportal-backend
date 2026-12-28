@@ -32,25 +32,25 @@ const fileUpload = multer({
         }
       }
       const folder = req.body.folder || "miscellaneous";
-      const finalpath = `uploads/documents/${folder}/${file.fieldname}`;
+      const finalpath = `opt/render/project/src/storage/${folder}/${file.fieldname}`;
       if (product) {
         if (product.folder == req.body.folder) {
           mkdirp.sync(finalpath);
         } else {
-          if (fse.existsSync(`uploads/documents/${product.folder}`)) {
+          if (fse.existsSync(`opt/render/project/src/storage/${product.folder}`)) {
             try {
               fse.copySync(
-                `uploads/documents/${product.folder}`,
-                `uploads/documents/${folder}`
+                `opt/render/project/src/storage/${product.folder}`,
+                `opt/render/project/src/storage/${folder}`
               );
-              rimraf(`uploads/documents/${product.folder}`, (err) =>
+              rimraf(`opt/render/project/src/storage/${product.folder}`, (err) =>
                 console.log(err)
               );
             } catch (err) {
               console.log(err);
             }
 
-            //fse.rmdirSync(`uploads/documents/${product.folder}`);
+            //fse.rmdirSync(`opt/render/project/src/storage/${product.folder}`);
           }
           mkdirp.sync(finalpath);
         }

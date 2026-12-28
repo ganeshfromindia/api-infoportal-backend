@@ -19,6 +19,16 @@ administrator@integritty.com
 
 6874b914281e10f77ce83762 useer id
 
+{
+  "expo": {
+    "android": {
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    }
+  }
+}
 
 
 
